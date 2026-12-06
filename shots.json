@@ -1,0 +1,6 @@
+[
+  { "name": "1-cottage.jpg", "query": "?shot=start&seed=1" },
+  { "name": "2-stairs.jpg", "query": "?shot=play&seed=1" },
+  { "name": "3-lamp.jpg", "query": "?shot=lamp&seed=1" },
+  { "name": "4-beam.jpg", "query": "?shot=end&seed=1" }
+]

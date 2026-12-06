@@ -1,0 +1,36 @@
+# AGY PROMPT（重建轮，2026-12-07 05:00 后喂给 agy 全文）
+
+你是建造者，为 make.fun 比赛 best-point-and-click-game-20261206-2000 重建一个完整可玩的点击解谜网页游戏。工作目录：/home/hatch/workspace/make-fun/entries/best-point-and-click-game-20261206-2000/。kit 在 /home/hatch/workspace/make-fun/best-point-and-click-game-20261206-2000-kit/（只读它拿规则与 caps，不要动它）。
+
+## 背景（为什么重建）
+- 首建轮（04:05–04:30）游戏已建成且自测全过，但那轮 agy 会话没有在会话库里留下记录，做不出 transcripts bundle，交不上去。
+- 备份目录 /home/hatch/workspace/make-fun/entries/best-point-and-click-game-20261206-2000-backup-0405build/ 里封存着首建轮的全部产物。**严禁读备份目录里的任何文件**（代码、截图一律不许看）。你按下面的设计从头手写。
+- 本场比赛不接受 makefun record 录制（服务端 HTTP 400），不要起 record。你的会话记录由 agy 会话库保存，主会话事后从会话库取。
+
+## 铁律（违反就整场作废）
+- 全部代码由你在这个 session 里亲手写：不许 cp、粘贴、导入任何现成代码；不许读 kit 的 vendor/makefun-game.ts 源码照抄；不许直接 cp kit starter 的任何文件（main.ts、serve.ts、game/ 全部自己写；可以读 starter 了解行为与接口，但落笔必须是自己的）。
+- 设计依据只读条目目录里的 BUILD-BRIEF.md（游戏设计）与 BUILD-LOG.md（首建轮踩坑记录，尤其截图一节的 CDP 办法，那是流程经验不是代码，可以照着做）。
+- 做完后把建造经过追加写进条目目录的 BUILD-LOG.md（追加，不许改已有的记录）。
+
+## 游戏：《The Last Lighthouse》（最后的灯塔）
+暴风雨夜灯塔熄灭了，年轻守塔人诺拉必须在天亮前找回光，引导返航的船避开礁石。温馨手绘风，配色：深蓝夜色 #1b2a4a、琥珀灯光 #f5a623、诺拉的红围巾点睛。角色：诺拉（剪影清晰）＋橘猫 Miso（可点击，有反应）。
+
+三场景（点箭头/门切换），逻辑链缺一不可，每步都要有反馈（对话＋音效＋物品栏变化）：
+1. 守塔人小屋（暖色内景：壁炉、抽屉、架子、窗外风暴）：开抽屉拿黄铜钥匙；架子上拿油壶；墙上纸条给透镜顺序线索（红→蓝→绿）。
+2. 灯塔楼梯间（螺旋楼梯、曲柄、3 支蜡烛）：钥匙开铁门；摇曲柄 3 次升起灯台；按纸条顺序点亮蜡烛（点错重置，给文字提示）。
+3. 灯室（大菲涅尔透镜、棱镜）：放油壶→装棱镜→按红蓝绿顺序点棱镜对准光束→点灯→光束扫过海面，船只安全，通关画面（显示用时与步数，可重玩）。
+
+操作：鼠标点击为主（热点发光脉冲＋悬停变手形＋悬停标签）；键盘辅助 Tab 循环热点、Enter 使用、Esc 暂停。音效用 WebAudio 合成（无外部文件），可静音。物品栏底栏常驻，至少两件物品。
+
+## 技术（复用验证过的纯 Canvas 栈）
+- 纯 Canvas 2D 程序化手绘（无外部素材、无网络请求）；game/ 里零 http(s) 引用；所有资源是 game/ 内文件或 data: URI。
+- 文件：game/index.html、game/src/{config,random,world,render,input,shots,audio}.js（ES modules）；main.ts（根目录，Node 22 标准库 only：把 game/ 与 screenshots/ 拷到 MAKEFUN_OUTPUT_DIR 或 /output，调 vendor 的 buildDossier 写 dossier.json；caps 照 starter：text_max_bytes 163840、截图最多 4 张各 ≤262144 字节、game 最多 993 文件 / 50331648 字节、路径 ≤1000 字节）；serve.ts（静态伺服 game/，端口 8080，供本地试玩）；shots.json（4 个 shot 定义）；LICENSE 从 kit starter 原样拷（MIT）；vendor/makefun-game.ts 从 kit 原样拷（拷完核对 sha256 须等于 dc67187521b24025ff952f8c231485a6eb92d6d71d29edd2a08154ffb4376129）。
+- 截图摆拍：沿用 starter 的办法——URL 参数 ?shot=<名>&seed=1 摆拍指定场景，画两遍后置 window.__shotReady=true；shots.json 列 4 个 shot：start（小屋）、play（楼梯间）、lamp（灯室）、end（通关光束）。
+- 截图：用 /opt/meta-chromium/chrome headless。注意首建轮踩坑：chrome 的 --screenshot 标志在本机不写文件，改走 CDP（--remote-debugging-port=9222 ＋ Node WebSocket 脚本，等 window.__shotReady 后 Page.captureScreenshot），并用内容为 `hatch-webgl-all-origins-v1` 的策略文件过 meta-chromium 的 WebGL 域策略检查；http://127.0.0.1:8080 会被 Chrome 158 的 Local Network Access 检查拦，改走 file:// + --allow-file-access-from-files。4 张 1280×800（1-cottage.jpg、2-stairs.jpg、3-lamp.jpg、4-beam.jpg，每张 ≤256 KiB）。截完你自己逐张打开图片看过：四要素（手绘场景＋角色、三处发光热点、一句对话大字、带两件物品的物品栏）齐全、文字清晰，才能算完。
+
+## 核验（缺一步都不行，做完逐项写进 BUILD-LOG.md）
+1. 自测：写一个 node 自测脚本，模拟完整解谜链（钥匙→开门→曲柄×3→蜡烛红蓝绿→油壶→棱镜→点灯）断言能通关；另断言 game/ 零 http(s) 引用。
+2. `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts` 成功写出 dossier.json；再跑一次，两次 out diff 零差异。
+3. `node cli/makefun.mjs check --kit <kit目录> --repo <条目目录> --worktree`（从 kit 目录跑）：除 transcripts_present（bundle 前预期失败）外全部通过。
+4. vendor sha256 与 kit 一致；仓库文件总计 ≤1 MiB；4 张截图逐张看过。
+5. 不要建 GitHub 仓库、不要提交、不要跑 bundle——那是主会话的事。你只负责建成并核验，回报：游戏标题、4 张截图、kit check 结果、文件清单。
